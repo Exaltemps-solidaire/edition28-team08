@@ -10,7 +10,7 @@ test("Démo : le cas passant", async ({ page }) => {
   await test.step("Je choisis mon rôle : la trésorière", async () => {
     await expect(page.getByRole("heading", { name: "Qui êtes-vous ?" })).toBeVisible();
     await page.getByRole("button", { name: /Trésorière/ }).click();
-    await expect(page.getByText(/Connecté·e en tant que/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tableau de bord des contacts" })).toBeVisible();
   });
 
   await test.step("J'arrive sur le tableau de bord des contacts", async () => {
@@ -22,5 +22,23 @@ test("Démo : le cas passant", async ({ page }) => {
   await test.step("Je consulte l'onglet Établissements", async () => {
     await page.getByRole("tab", { name: /Établissements/ }).click();
     await expect(page.getByText("ESAT les Oliviers")).toBeVisible();
+  });
+
+  await test.step("Mon profil est affiché dans la navbar", async () => {
+    await expect(page.getByRole("combobox", { name: "Profil utilisé" })).toHaveText(/Trésorière/);
+  });
+
+  await test.step("J'ouvre la fiche contact d'un établissement", async () => {
+    await page.getByText("ESAT les Oliviers").click();
+    await expect(page.getByRole("heading", { name: "ESAT les Oliviers" })).toBeVisible();
+    await expect(page.getByText(/Historique des échanges/)).toBeVisible();
+    await expect(page.getByText(/Actions déjà financées/)).toBeVisible();
+  });
+
+  await test.step("J'ajoute une action financée", async () => {
+    await page.getByLabel("Libellé de l'action").fill("Sortie culturelle");
+    await page.getByLabel("Montant (€)").fill("400");
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText("Sortie culturelle")).toBeVisible();
   });
 });

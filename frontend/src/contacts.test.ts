@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTACTS, contactsParType } from "./contacts";
+import { CONTACTS, contactsParType, trouverContact } from "./contacts";
 
 describe("contactsParType", () => {
   it("ne retourne que des mécènes pour le type mecene", () => {
@@ -15,5 +15,15 @@ describe("contactsParType", () => {
   it("couvre les deux types dans les données d'exemple", () => {
     const types = new Set(CONTACTS.map((c) => c.type));
     expect(types).toEqual(new Set(["mecene", "etablissement"]));
+  });
+});
+
+describe("trouverContact", () => {
+  it("retrouve un contact existant par son id", () => {
+    expect(trouverContact("mecene-1")?.nom).toBe("Fondation Lumis");
+  });
+
+  it("retourne undefined pour un id inconnu", () => {
+    expect(trouverContact("inconnu")).toBeUndefined();
   });
 });

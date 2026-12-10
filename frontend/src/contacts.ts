@@ -1,9 +1,18 @@
 // Données d'exemple fictives (PASSATION.md : aucune donnée réelle, coordonnées d'accueil
 // des organismes uniquement, jamais une coordonnée personnelle d'un financeur).
 
+import type { ActionFinancee } from "./actionsFinancees";
+
 export type TypeContact = "mecene" | "etablissement";
 
 export type StatutContact = "a_contacter" | "en_cours" | "partenaire";
+
+export type EchangeHistorique = {
+  id: string;
+  date: string;
+  canal: "mail" | "telephone" | "visite";
+  resume: string;
+};
 
 export type Contact = {
   id: string;
@@ -14,6 +23,8 @@ export type Contact = {
   secteurOuType: string;
   statut: StatutContact;
   coordonnees: string;
+  historique: EchangeHistorique[];
+  actionsFinancees: ActionFinancee[];
 };
 
 export const LIBELLES_STATUT: Record<StatutContact, string> = {
@@ -32,6 +43,13 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "Fondation d'entreprise",
     statut: "partenaire",
     coordonnees: "01 23 45 67 89",
+    historique: [
+      { id: "h1", date: "2025-09-12", canal: "mail", resume: "Premier contact, envoi de la plaquette Phénix." },
+      { id: "h2", date: "2025-10-03", canal: "visite", resume: "Visite de l'ESAT les Oliviers avec le fondateur." },
+    ],
+    actionsFinancees: [
+      { id: "a1", libelle: "Matériel sportif adapté", montant: 2500, date: "2025-11-05" },
+    ],
   },
   {
     id: "mecene-2",
@@ -41,6 +59,10 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "Banque",
     statut: "en_cours",
     coordonnees: "contact@banque-sud.example",
+    historique: [
+      { id: "h3", date: "2025-11-20", canal: "telephone", resume: "Échange sur le budget mécénat 2026." },
+    ],
+    actionsFinancees: [],
   },
   {
     id: "mecene-3",
@@ -50,6 +72,8 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "Artisanat",
     statut: "a_contacter",
     coordonnees: "02 34 56 78 90",
+    historique: [],
+    actionsFinancees: [],
   },
   {
     id: "mecene-4",
@@ -59,6 +83,8 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "Industrie",
     statut: "a_contacter",
     coordonnees: "accueil@groupe-ferreol.example",
+    historique: [],
+    actionsFinancees: [],
   },
   // Établissements : dans un rayon de 50 km autour d'Aix-en-Provence (PASSATION.md).
   {
@@ -69,6 +95,13 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "ESAT",
     statut: "partenaire",
     coordonnees: "04 42 00 00 00",
+    historique: [
+      { id: "h4", date: "2025-10-03", canal: "visite", resume: "Visite avec la Fondation Lumis." },
+      { id: "h5", date: "2025-11-10", canal: "mail", resume: "Confirmation de la livraison du matériel sportif." },
+    ],
+    actionsFinancees: [
+      { id: "a2", libelle: "Matériel sportif adapté", montant: 2500, date: "2025-11-05" },
+    ],
   },
   {
     id: "etablissement-2",
@@ -78,6 +111,10 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "FAM",
     statut: "en_cours",
     coordonnees: "accueil@fam-terreblanche.example",
+    historique: [
+      { id: "h6", date: "2025-12-01", canal: "telephone", resume: "Présentation du projet de séjour adapté." },
+    ],
+    actionsFinancees: [],
   },
   {
     id: "etablissement-3",
@@ -87,6 +124,8 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "Foyer",
     statut: "a_contacter",
     coordonnees: "04 42 11 22 33",
+    historique: [],
+    actionsFinancees: [],
   },
   {
     id: "etablissement-4",
@@ -96,9 +135,15 @@ export const CONTACTS: Contact[] = [
     secteurOuType: "GEM",
     statut: "a_contacter",
     coordonnees: "contact@gem-collines.example",
+    historique: [],
+    actionsFinancees: [],
   },
 ];
 
 export function contactsParType(type: TypeContact): Contact[] {
   return CONTACTS.filter((c) => c.type === type);
+}
+
+export function trouverContact(id: string): Contact | undefined {
+  return CONTACTS.find((c) => c.id === id);
 }

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Box,
-  Button,
   Card,
+  CardActionArea,
   CardContent,
   Chip,
   Container,
@@ -14,10 +14,8 @@ import {
   Tabs,
   Typography,
 } from "@mui/material";
-import { trouverPersona } from "../../personas";
+import { usePersona } from "../../PersonaContext";
 import { LIBELLES_STATUT, contactsParType, type StatutContact, type TypeContact } from "../../contacts";
-
-const CLE_STOCKAGE = "phenix-persona";
 
 const COULEUR_STATUT: Record<StatutContact, "default" | "warning" | "success"> = {
   a_contacter: "default",
@@ -27,44 +25,21 @@ const COULEUR_STATUT: Record<StatutContact, "default" | "warning" | "success"> =
 
 export default function Contacts() {
   const router = useRouter();
-  const [personaId, setPersonaId] = useState<string | null>(null);
+  const { personaId, pret } = usePersona();
   const [onglet, setOnglet] = useState<TypeContact>("mecene");
 
   useEffect(() => {
-    const id = window.localStorage.getItem(CLE_STOCKAGE);
-    if (!id) {
+    if (pret && !personaId) {
       router.replace("/");
-      return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPersonaId(id);
-  }, [router]);
+  }, [pret, personaId, router]);
 
-  function changerDeRole() {
-    window.localStorage.removeItem(CLE_STOCKAGE);
-    router.push("/");
-  }
-
-  const persona = personaId ? trouverPersona(personaId) : undefined;
-  if (!persona) {
+  if (!pret || !personaId) {
     return null;
   }
 
   return (
     <Container component="main" maxWidth="md" sx={{ py: 4 }}>
-      <Stack
-        direction="row"
-        spacing={2}
-        sx={{ mb: 3, justifyContent: "space-between", alignItems: "center" }}
-      >
-        <Typography>
-          Connecté·e en tant que <strong>{persona.nom}</strong> ({persona.role})
-        </Typography>
-        <Button variant="outlined" size="small" onClick={changerDeRole}>
-          Changer de rôle
-        </Button>
-      </Stack>
-
       <Typography variant="h1" sx={{ fontSize: 28, mb: 2 }}>
         Tableau de bord des contacts
       </Typography>
@@ -77,30 +52,32 @@ export default function Contacts() {
       <Stack spacing={2}>
         {contactsParType(onglet).map((contact) => (
           <Card key={contact.id} variant="outlined">
-            <CardContent>
-              <Stack
-                direction="row"
-                spacing={2}
-                sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
-              >
-                <Box>
-                  <Typography variant="h6" component="h2">
-                    {contact.nom}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {contact.secteurOuType} · {contact.ville}
-                  </Typography>
-                </Box>
-                <Chip
-                  label={LIBELLES_STATUT[contact.statut]}
-                  color={COULEUR_STATUT[contact.statut]}
-                  size="small"
-                />
-              </Stack>
-              <Typography variant="body2" sx={{ mt: 1 }}>
-                {contact.coordonnees} (à vérifier)
-              </Typography>
-            </CardContent>
+            <CardActionArea onClick={() => router.push(`/contacts/${contact.id}`)}>
+              <CardContent>
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
+                >
+                  <Box>
+                    <Typography variant="h6" component="h2">
+                      {contact.nom}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {contact.secteurOuType} · {contact.ville}
+                    </Typography>
+                  </Box>
+                  <Chip
+                    label={LIBELLES_STATUT[contact.statut]}
+                    color={COULEUR_STATUT[contact.statut]}
+                    size="small"
+                  />
+                </Stack>
+                <Typography variant="body2" sx={{ mt: 1 }}>
+                  {contact.coordonnees} (à vérifier)
+                </Typography>
+              </CardContent>
+            </CardActionArea>
           </Card>
         ))}
       </Stack>

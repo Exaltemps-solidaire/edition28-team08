@@ -1,39 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Button, Container, List, ListItem, Stack, Typography } from "@mui/material";
+import { Container, List, ListItem, Stack, Typography, Button } from "@mui/material";
 import { PERSONAS } from "../personas";
-
-const CLE_STOCKAGE = "phenix-persona";
+import { usePersona } from "../PersonaContext";
 
 export default function Home() {
   const router = useRouter();
-  const [chargement, setChargement] = useState(true);
+  const { personaId, pret, choisir } = usePersona();
 
   useEffect(() => {
-    // Lu après le montage : l'export statique n'a pas accès à localStorage au moment du build.
-    const id = window.localStorage.getItem(CLE_STOCKAGE);
-    if (id) {
+    if (pret && personaId) {
       router.replace("/contacts");
-      return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setChargement(false);
-  }, [router]);
+  }, [pret, personaId, router]);
 
-  function choisir(id: string) {
-    window.localStorage.setItem(CLE_STOCKAGE, id);
+  function choisirEtContinuer(id: string) {
+    choisir(id);
     router.push("/contacts");
   }
 
-  if (chargement) {
+  if (!pret || personaId) {
     return null;
   }
 
   return (
     <Container component="main" maxWidth="sm" sx={{ py: 6 }}>
-      <EcranQuiEtesVous onChoisir={choisir} />
+      <EcranQuiEtesVous onChoisir={choisirEtContinuer} />
     </Container>
   );
 }

@@ -163,16 +163,69 @@ peuvent préférer garder l'ordre initial (données d'abord, style ensuite).
     - `e2e/demo.spec.ts` : étapes ajoutées (tableau de bord visible, onglet
       Établissements, contact d'exemple visible) — hors DoD.
 
+## Itération 3 : profil dans la navbar et fiche contact
+
+- **Dans le périmètre** (demande directe du développeur, hors cérémonie
+  `/iteration`) : le profil choisi (persona) s'affiche en permanence dans la
+  barre de navigation, modifiable à tout moment via une combo box ; cliquer
+  sur un contact du tableau de bord ouvre sa fiche détaillée (coordonnées,
+  historique des échanges, actions déjà financées) ; la fiche contact permet
+  d'ajouter une nouvelle action financée.
+- **Hors périmètre** : composition de la proposition (sélection d'actions du
+  catalogue), changement de statut automatique — reportés.
+- **Critères d'acceptation** :
+  - Étant donné un persona choisi, quand on est sur n'importe quel écran,
+    alors son nom et son rôle sont visibles dans la navbar, modifiables via
+    une liste déroulante.
+  - Étant donné le tableau de bord, quand on clique sur un contact, alors sa
+    fiche s'ouvre avec coordonnées, historique et actions déjà financées.
+  - Étant donné une fiche contact, quand on saisit un libellé et un montant
+    valides et qu'on enregistre, alors l'action apparaît dans l'historique
+    financé et le total est recalculé.
+- **Codage estimé** : au-delà d'une itération de 10 minutes au strict
+  (3 écrans impactés + logique métier + tests), fait en une passe continue à
+  la demande du développeur, sans repasser par la planification formelle.
+- **Bilan** :
+  - Critères d'acceptation : les 3 sont satisfaits, vérifiés par un test
+    Playwright ad hoc contre le conteneur déployé (navbar, clic contact,
+    ajout d'action, changement de persona).
+  - Tests unitaires : `contacts.test.ts` (+`trouverContact`, 2 tests) et
+    nouveau `actionsFinancees.test.ts` (5 tests : validation, total) —
+    `npm test` passe (15 tests frontend + 2 api).
+  - Blocages du harnais : aucun — `verifier-deployabilite.sh` ne signale
+    aucune borne, `eslint --max-warnings=0` propre après correction d'un
+    `eslint-disable` devenu inutile dans `PersonaContext.tsx`.
+  - Reporté : rien de prévu n'a été coupé.
+  - **Modifications** :
+    - `frontend/src/PersonaContext.tsx` (nouveau) : contexte React centralisant
+      la lecture/écriture du persona en `localStorage`, remplace la logique
+      dupliquée dans chaque page — sert les 3 critères.
+    - `frontend/src/app/ThemeRegistry.tsx` : navbar avec combo box MUI
+      (`Select`) affichant et modifiant le persona courant — critère 1.
+    - `frontend/src/app/page.tsx`, `frontend/src/app/contacts/page.tsx` :
+      migrés vers `usePersona()` ; le tableau de bord rend chaque carte
+      cliquable (`CardActionArea`) vers `/contacts/[id]` — critère 2.
+    - `frontend/src/contacts.ts` (+ `.test.ts`) : ajout de `historique`,
+      `actionsFinancees` par contact et de `trouverContact(id)` — critère 2.
+    - `frontend/src/actionsFinancees.ts` (+ `.test.ts`, nouveau) : logique
+      métier de validation et de total des actions financées — critère 3.
+    - `frontend/src/app/contacts/[id]/page.tsx` (Server Component,
+      `generateStaticParams`) et `FicheContact.tsx` (Client Component) :
+      nouvelle route dynamique compatible export statique, affichage et
+      ajout d'actions financées persistées en `localStorage` par contact —
+      critères 2 et 3.
+    - `e2e/demo.spec.ts` : étapes ajoutées (navbar, ouverture de fiche,
+      ajout d'une action) — hors DoD.
+
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
 1. Le catalogue des actions à financer (lecture seule, données d'exemple).
 2. Le catalogue des actions devient réel et modifiable (ajout/retrait,
    coût, description) par la trésorière.
-3. La fiche contact (coordonnées, historique, actions déjà financées).
-4. La composition de la proposition : sélection d'actions du catalogue pour
+3. La composition de la proposition : sélection d'actions du catalogue pour
    un contact, calcul du montant (la wish list).
-5. L'enregistrement de la proposition et du prochain pas (relance, canal) —
+4. L'enregistrement de la proposition et du prochain pas (relance, canal) —
    couvre l'hypothèse mesurée de l'équipe (≥1 action sélectionnée par un
    contact).
-6. Le changement de statut du contact vers « partenaire » quand une action
+5. Le changement de statut du contact vers « partenaire » quand une action
    est choisie.
