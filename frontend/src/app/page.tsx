@@ -1,39 +1,39 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button, Container, List, ListItem, Stack, Typography } from "@mui/material";
-import { PERSONAS, trouverPersona, type Persona } from "../personas";
+import { PERSONAS } from "../personas";
 
 const CLE_STOCKAGE = "phenix-persona";
 
 export default function Home() {
-  const [personaId, setPersonaId] = useState<string | null>(null);
+  const router = useRouter();
+  const [chargement, setChargement] = useState(true);
 
   useEffect(() => {
     // Lu après le montage : l'export statique n'a pas accès à localStorage au moment du build.
+    const id = window.localStorage.getItem(CLE_STOCKAGE);
+    if (id) {
+      router.replace("/contacts");
+      return;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPersonaId(window.localStorage.getItem(CLE_STOCKAGE));
-  }, []);
+    setChargement(false);
+  }, [router]);
 
   function choisir(id: string) {
     window.localStorage.setItem(CLE_STOCKAGE, id);
-    setPersonaId(id);
+    router.push("/contacts");
   }
 
-  function changer() {
-    window.localStorage.removeItem(CLE_STOCKAGE);
-    setPersonaId(null);
+  if (chargement) {
+    return null;
   }
-
-  const persona = personaId ? trouverPersona(personaId) : undefined;
 
   return (
     <Container component="main" maxWidth="sm" sx={{ py: 6 }}>
-      {persona ? (
-        <EcranAccueilli persona={persona} onChanger={changer} />
-      ) : (
-        <EcranQuiEtesVous onChoisir={choisir} />
-      )}
+      <EcranQuiEtesVous onChoisir={choisir} />
     </Container>
   );
 }
@@ -54,25 +54,6 @@ function EcranQuiEtesVous({ onChoisir }: { onChoisir: (id: string) => void }) {
           </ListItem>
         ))}
       </List>
-    </Stack>
-  );
-}
-
-function EcranAccueilli({
-  persona,
-  onChanger,
-}: {
-  persona: Persona;
-  onChanger: () => void;
-}) {
-  return (
-    <Stack spacing={2}>
-      <Typography>
-        Connecté·e en tant que <strong>{persona.nom}</strong> ({persona.role})
-      </Typography>
-      <Button variant="outlined" onClick={onChanger} sx={{ alignSelf: "flex-start" }}>
-        Changer de rôle
-      </Button>
     </Stack>
   );
 }

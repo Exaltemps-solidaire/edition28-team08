@@ -12,4 +12,15 @@ test("Démo : le cas passant", async ({ page }) => {
     await page.getByRole("button", { name: /Trésorière/ }).click();
     await expect(page.getByText(/Connecté·e en tant que/)).toBeVisible();
   });
+
+  await test.step("J'arrive sur le tableau de bord des contacts", async () => {
+    await expect(page.getByRole("heading", { name: "Tableau de bord des contacts" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Mécènes/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Établissements/ })).toBeVisible();
+  });
+
+  await test.step("Je consulte l'onglet Établissements", async () => {
+    await page.getByRole("tab", { name: /Établissements/ }).click();
+    await expect(page.getByText("ESAT les Oliviers")).toBeVisible();
+  });
 });

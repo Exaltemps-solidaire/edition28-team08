@@ -120,7 +120,48 @@ peuvent préférer garder l'ordre initial (données d'abord, style ensuite).
   statut.
 - **Étapes ajoutées à la démo** : après le choix du persona, vérifier que le
   tableau de bord des contacts s'affiche.
-- **Bilan** : _à remplir en fin d'itération._
+- **Bilan** :
+  - Réalisée en deux temps : l'habillage Material UI/charte Phénix d'abord
+    (demande explicite du développeur, hors commande `/iteration`, bilan
+    dans `adr.md` du 2026-12-10), puis cette partie-ci — le tableau de bord
+    des contacts proprement dit, sur demande directe du développeur
+    (« tresorière ou président redirigés vers une liste de mécènes et
+    d'établissements, un onglet chacun »), toujours sans repasser par la
+    ceremonie de planification (temps jugé non bloquant par le développeur).
+  - Critères d'acceptation : les deux sont satisfaits — après le choix d'un
+    persona (trésorière ou fondateur), redirection vers `/contacts`, qui
+    liste des contacts d'exemple avec leur statut (à contacter / en cours /
+    partenaire), répartis en deux onglets Mécènes / Établissements.
+  - Champs affichés par contact, choisis d'après le scénario de
+    `PASSATION.md` (fiche contact : type, coordonnées, statut) et ses règles
+    (coordonnées d'accueil de l'organisme seulement, marquées « à
+    vérifier ») : nom, secteur (mécène) ou type de structure (établissement),
+    ville, statut, coordonnées d'accueil. L'historique des échanges et les
+    actions déjà financées restent dans la fiche contact détaillée (itération
+    à venir), pas dans ce tableau de liste.
+  - Données d'exemple fictives : mécènes répartis sur la France entière,
+    établissements dans le Pays d'Aix (ESAT, FAM, foyer, GEM), conformément
+    au scénario — aucune donnée réelle ni de santé.
+  - Reporté : rien de prévu n'a été coupé.
+  - Blocages du harnais : aucun — `verifier-deployabilite.sh` ne signale
+    aucune borne, `npm test` passe (2 tests api + 6 tests frontend, dont 3
+    nouveaux sur `contactsParType`).
+  - **Modifications** :
+    - `frontend/src/contacts.ts` (+ `.test.ts`) : modèle et données
+      d'exemple des contacts, fonction `contactsParType` — logique du
+      critère 1.
+    - `frontend/src/app/page.tsx` : le choix d'un persona redirige vers
+      `/contacts` au lieu d'afficher un écran « accueilli » statique —
+      critère 1.
+    - `frontend/src/app/contacts/page.tsx` : nouvel écran, deux onglets MUI
+      (Mécènes / Établissements), carte par contact (nom, secteur/type,
+      ville, statut, coordonnées « à vérifier »), bouton « Changer de rôle »
+      — critères 1 et 2.
+    - `frontend/nginx.conf` : CSP corrigée (`style-src 'self'
+      'unsafe-inline'`) pour les styles injectés par Emotion/MUI — correctif
+      signalé par le développeur après la première livraison du thème.
+    - `e2e/demo.spec.ts` : étapes ajoutées (tableau de bord visible, onglet
+      Établissements, contact d'exemple visible) — hors DoD.
 
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
