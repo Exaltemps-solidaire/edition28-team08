@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button, Container, List, ListItem, Stack, Typography } from "@mui/material";
 import { PERSONAS, trouverPersona, type Persona } from "../personas";
-import styles from "./page.module.css";
 
 const CLE_STOCKAGE = "phenix-persona";
 
@@ -28,33 +28,33 @@ export default function Home() {
   const persona = personaId ? trouverPersona(personaId) : undefined;
 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        {persona ? (
-          <EcranAccueilli persona={persona} onChanger={changer} />
-        ) : (
-          <EcranQuiEtesVous onChoisir={choisir} />
-        )}
-      </main>
-    </div>
+    <Container component="main" maxWidth="sm" sx={{ py: 6 }}>
+      {persona ? (
+        <EcranAccueilli persona={persona} onChanger={changer} />
+      ) : (
+        <EcranQuiEtesVous onChoisir={choisir} />
+      )}
+    </Container>
   );
 }
 
 function EcranQuiEtesVous({ onChoisir }: { onChoisir: (id: string) => void }) {
   return (
-    <section>
-      <h1>Qui êtes-vous ?</h1>
-      <p>Choisissez un rôle pour utiliser Phénix avec ses droits.</p>
-      <ul>
+    <Stack spacing={2}>
+      <Typography variant="h1" sx={{ fontSize: 28 }}>
+        Qui êtes-vous ?
+      </Typography>
+      <Typography>Choisissez un rôle pour utiliser Phénix avec ses droits.</Typography>
+      <List disablePadding>
         {PERSONAS.map((p) => (
-          <li key={p.id}>
-            <button type="button" onClick={() => onChoisir(p.id)}>
+          <ListItem key={p.id} disableGutters sx={{ pb: 1 }}>
+            <Button variant="contained" fullWidth onClick={() => onChoisir(p.id)}>
               {p.nom} — {p.role}
-            </button>
-          </li>
+            </Button>
+          </ListItem>
         ))}
-      </ul>
-    </section>
+      </List>
+    </Stack>
   );
 }
 
@@ -66,13 +66,13 @@ function EcranAccueilli({
   onChanger: () => void;
 }) {
   return (
-    <section>
-      <p>
+    <Stack spacing={2}>
+      <Typography>
         Connecté·e en tant que <strong>{persona.nom}</strong> ({persona.role})
-      </p>
-      <button type="button" onClick={onChanger}>
+      </Typography>
+      <Button variant="outlined" onClick={onChanger} sx={{ alignSelf: "flex-start" }}>
         Changer de rôle
-      </button>
-    </section>
+      </Button>
+    </Stack>
   );
 }
