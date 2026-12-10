@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { genererEmail, genererLienMailto } from "./emailTemplates";
+import { genererEmail, genererLienMailto, URL_SITE } from "./emailTemplates";
 import type { Contact } from "./contacts";
 
 const contact: Contact = {
@@ -30,6 +30,12 @@ describe("genererEmail", () => {
     const email = genererEmail("remerciement", contact, action);
     expect(email.sujet).toContain("Séjour adapté");
     expect(email.corps).toContain((2500).toLocaleString("fr-FR"));
+  });
+
+  it("signe chaque modèle avec l'URL du site de l'association", () => {
+    for (const id of ["sensibilisation", "relance", "remerciement"] as const) {
+      expect(genererEmail(id, contact).corps).toContain(URL_SITE);
+    }
   });
 });
 
