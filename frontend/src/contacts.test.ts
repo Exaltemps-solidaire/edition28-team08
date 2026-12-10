@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTACTS, contactsParType, creerContact, estContactValide, trouverContact } from "./contacts";
+import { CONTACTS, contactsParType, creerContact, estContactValide, groupeStatut, trouverContact } from "./contacts";
 
 describe("contactsParType", () => {
   it("ne retourne que des mécènes pour le type mecene", () => {
@@ -37,6 +37,17 @@ describe("estContactValide", () => {
 
   it("accepte un contact avec tous les champs renseignés", () => {
     expect(estContactValide(base)).toBe(true);
+  });
+});
+
+describe("groupeStatut", () => {
+  it("regroupe à_contacter et en_cours sous prospect", () => {
+    expect(groupeStatut("a_contacter")).toBe("prospect");
+    expect(groupeStatut("en_cours")).toBe("prospect");
+  });
+
+  it("garde partenaire à part", () => {
+    expect(groupeStatut("partenaire")).toBe("partenaire");
   });
 });
 

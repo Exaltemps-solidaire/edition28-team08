@@ -33,6 +33,15 @@ export const LIBELLES_STATUT: Record<StatutContact, string> = {
   partenaire: "Partenaire",
 };
 
+export type GroupeStatut = "prospect" | "partenaire";
+
+// Regroupement d'affichage du tableau de bord : "à contacter" et "en cours" sont deux
+// étapes d'un même prospect tant qu'il n'a rien financé ; le badge de statut précis
+// (À contacter / En cours) reste affiché sur chaque carte.
+export function groupeStatut(statut: StatutContact): GroupeStatut {
+  return statut === "partenaire" ? "partenaire" : "prospect";
+}
+
 export const CONTACTS: Contact[] = [
   // Mécènes : recensés sur la France entière (PASSATION.md).
   {

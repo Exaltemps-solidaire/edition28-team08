@@ -15,12 +15,14 @@ test("Démo : le cas passant", async ({ page }) => {
 
   await test.step("J'arrive sur le tableau de bord des contacts", async () => {
     await expect(page.getByRole("heading", { name: "Tableau de bord des contacts" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /Mécènes/ })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /Établissements/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Prospects/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Partenaires/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Mécènes/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Établissements/ })).toBeVisible();
   });
 
-  await test.step("Je consulte l'onglet Établissements", async () => {
-    await page.getByRole("tab", { name: /Établissements/ }).click();
+  await test.step("Je consulte l'onglet Partenaires", async () => {
+    await page.getByRole("tab", { name: /Partenaires/ }).click();
     await expect(page.getByText("ESAT les Oliviers")).toBeVisible();
   });
 

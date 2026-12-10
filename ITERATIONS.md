@@ -347,6 +347,45 @@ direction trouvé, en le signalant explicitement. URL retenue :
       scénario ESAT les Oliviers existant), à compléter si le temps le
       permet.
 
+## Itération 7 : tableau de bord regroupé par Prospect / Partenaire, puis par type
+
+⚠️ Choix d'interprétation : les statuts existants sont à_contacter / en_cours /
+partenaire. L'onglet principal « Prospects » regroupe à_contacter et en_cours
+(deux étapes d'un même prospect tant qu'il n'a rien financé) ; le badge de
+statut précis (À contacter / En cours) reste affiché sur chaque carte pour ne
+pas perdre cette granularité.
+
+- **Dans le périmètre** (demande directe du développeur) : le tableau de bord
+  s'organise d'abord en deux onglets, Prospects et Partenaires, puis au sein
+  de chaque onglet, deux sections distinctes Mécènes / Établissements.
+- **Hors périmètre** : suppression de l'ancien filtre par type en onglet
+  principal (remplacé, pas cumulé) — pas de demande de garder les deux modes.
+- **Critères d'acceptation** :
+  - Étant donné le tableau de bord, quand on l'ouvre, alors deux onglets
+    Prospects / Partenaires sont visibles, chacun avec son compte.
+  - Étant donné un onglet choisi, alors les contacts y sont présentés en deux
+    sections Mécènes / Établissements.
+  - Étant donné un contact qui devient partenaire (action financée), alors il
+    bascule de l'onglet Prospects vers Partenaires.
+- **Bilan** :
+  - Les 3 critères sont satisfaits, vérifiés par un test Playwright ad hoc
+    (onglets visibles, sections Mécènes/Établissements, Fondation Lumis
+    visible seulement sous Partenaires) et par `e2e/demo.spec.ts` mis à jour.
+  - Tests unitaires : `contacts.test.ts` étendu (`groupeStatut`, 2 tests) —
+    `npm test` passe (23 tests frontend + 2 api).
+  - Blocages du harnais : aucun — `verifier-deployabilite.sh` ne signale
+    aucune borne, `eslint --max-warnings=0` propre, build statique réussi.
+  - Reporté : rien de prévu n'a été coupé.
+  - **Modifications** :
+    - `frontend/src/contacts.ts` (+ `.test.ts`) : `groupeStatut(statut)` —
+      logique du critère 3.
+    - `frontend/src/app/contacts/page.tsx` : onglets principaux
+      Prospects/Partenaires, sections Mécènes/Établissements, les deux
+      boutons d'ajout ne dépendent plus d'un onglet par type — critères 1
+      et 2.
+    - `e2e/demo.spec.ts` : étape du tableau de bord mise à jour (nouveaux
+      onglets, nouvelles sections) — hors DoD.
+
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
 1. Le catalogue des actions à financer (lecture seule, données d'exemple).
