@@ -59,23 +59,79 @@ consultation du développeur, cette unique itération est donc une
   du persona (pas sur le balisage pur de l'écran).
 - **Étapes ajoutées à la démo** (`e2e/demo.spec.ts`) : ouvrir l'application,
   choisir un persona (la trésorière), vérifier qu'il est retenu.
-- **Bilan** : _à remplir en fin d'itération (durée de codage réelle,
-  dépassement éventuel, fait, reporté, modifications fichier par fichier)._
+- **Bilan** :
+  - Durée de codage réelle : 1 minute (budget 10 min respecté largement).
+    Avant le codage, deux fausses alertes sur le temps restant (10 → 5 → 10
+    minutes) ont été clarifiées avec le développeur.
+  - Critères d'acceptation : les 2 premiers sont satisfaits (écran « Qui
+    êtes-vous ? » affiché, persona retenu en session via localStorage) ;
+    le 3ᵉ (`/health` et `/sante` sur les deux ports) est satisfait aussi,
+    vérifié localement (`localhost:8080` et `:8081`) — `$URL_PUBLIQUE` reste
+    à confirmer par le développeur dans son navigateur (hors harnais).
+  - Reporté : rien de prévu n'a été coupé ; l'habillage charte Phénix reste
+    dans « À venir » comme prévu dès la planification.
+  - Blocages du harnais : aucun — `./scripts/verifier-deployabilite.sh`
+    n'a signalé aucune borne ni alarme, `npm test` passe (2 tests api +
+    3 tests frontend), `signaler-version.sh 1` a été accepté du premier coup.
+  - Démo (`e2e/demo.spec.ts`, hors DoD) : étape de sélection de persona
+    ajoutée, mais l'exécution locale échoue — Chromium headless ne trouve
+    pas `libnspr4.so` sur cette machine (environnement, pas le code). Signalé
+    sans bloquer la publication, déjà faite.
+  - **Modifications** :
+    - `frontend/src/personas.ts` (+ `.test.ts`) : liste des 4 personas du
+      scénario et fonction de recherche — logique du critère 1 et 2.
+    - `frontend/src/app/page.tsx` : écran « Qui êtes-vous ? » et écran
+      « accueilli », persistance du choix en `localStorage` — critères 1 et 2.
+    - `api/Dockerfile`, `frontend/Dockerfile` : images de base qualifiées en
+      `docker.io/library/…` (consigne du `/CLAUDE.md` serveur) — critère 3.
+    - `frontend/nginx.conf` : en-têtes de sécurité ajoutés, CSP adaptée
+      (`connect-src 'self'` uniquement) — sécurité, pas un critère mais
+      posture par défaut.
+    - `.env.example`, `DEPLOIEMENT.md`, `podman-compose.yml` à la racine :
+      contrat de déployabilité complété et déploiement effectif — critère 3.
+    - `e2e/demo.spec.ts` : étape de sélection du persona ajoutée (hors DoD).
+
+## Itération 2 : le tableau de bord des contacts, aux couleurs de Phénix
+
+⚠️ Priorité ajustée par l'agent : la charte Phénix (couleurs, logo) remonte
+en tête de l'« À venir » précédent, conformément à `PASSATION.md` qui
+l'exige « dès la première livraison » — à valider par les cadreurs, qui
+peuvent préférer garder l'ordre initial (données d'abord, style ensuite).
+
+- **Dans le périmètre** : écran « Tableau de bord des contacts » listant des
+  mécènes/établissements d'exemple fictifs avec leur statut (à contacter, en
+  cours, partenaire) ; habillage aux couleurs/typographie de Phénix
+  (`passation/contexte/charte.md`) et logo en en-tête, appliqués à
+  l'ensemble de l'application (y compris l'écran « Qui êtes-vous ? »).
+- **Hors périmètre** : actions sur un contact (fiche détaillée, proposition)
+  — reportées à une itération suivante.
+- **Critères d'acceptation** :
+  - Étant donné un persona choisi, quand on arrive sur le tableau de bord,
+    alors la liste des contacts d'exemple s'affiche avec leur statut.
+  - Étant donné l'application, quand elle est affichée, alors elle utilise
+    les couleurs et le logo de Phénix (plus de style par défaut).
+- **Hypothèse de l'équipe couverte** : aucune — prépare l'écran qui mène à
+  la wish list (itération ultérieure).
+- **Codage estimé** : 8 à 10 minutes.
+- **Fichiers prévus** : données d'exemple des contacts, composant tableau de
+  bord, variables de thème/logo, mise à jour de `layout.tsx` et `page.tsx`.
+  (~5 fichiers)
+- **Tests unitaires prévus** : 1 à 2, sur le tri/filtrage des contacts par
+  statut.
+- **Étapes ajoutées à la démo** : après le choix du persona, vérifier que le
+  tableau de bord des contacts s'affiche.
+- **Bilan** : _à remplir en fin d'itération._
 
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
-1. Le tableau de bord des contacts (mécènes/établissements, statut) avec
-   données d'exemple.
-2. Le catalogue des actions à financer (lecture seule, données d'exemple).
-3. Le catalogue des actions devient réel et modifiable (ajout/retrait,
+1. Le catalogue des actions à financer (lecture seule, données d'exemple).
+2. Le catalogue des actions devient réel et modifiable (ajout/retrait,
    coût, description) par la trésorière.
-4. La fiche contact (coordonnées, historique, actions déjà financées).
-5. La composition de la proposition : sélection d'actions du catalogue pour
+3. La fiche contact (coordonnées, historique, actions déjà financées).
+4. La composition de la proposition : sélection d'actions du catalogue pour
    un contact, calcul du montant (la wish list).
-6. L'enregistrement de la proposition et du prochain pas (relance, canal) —
+5. L'enregistrement de la proposition et du prochain pas (relance, canal) —
    couvre l'hypothèse mesurée de l'équipe (≥1 action sélectionnée par un
    contact).
-7. Le changement de statut du contact vers « partenaire » quand une action
+6. Le changement de statut du contact vers « partenaire » quand une action
    est choisie.
-8. Habillage complet aux couleurs/charte de Phénix (`contexte/charte.md`,
-   logo) si pas déjà fait en itération 1 par manque de temps.

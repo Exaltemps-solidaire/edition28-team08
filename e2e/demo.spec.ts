@@ -6,4 +6,10 @@ test("Démo : le cas passant", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("body")).toBeVisible();
   });
+
+  await test.step("Je choisis mon rôle : la trésorière", async () => {
+    await expect(page.getByRole("heading", { name: "Qui êtes-vous ?" })).toBeVisible();
+    await page.getByRole("button", { name: /Trésorière/ }).click();
+    await expect(page.getByText(/Connecté·e en tant que/)).toBeVisible();
+  });
 });
