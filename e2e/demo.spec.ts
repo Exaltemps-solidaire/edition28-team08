@@ -41,4 +41,16 @@ test("Démo : le cas passant", async ({ page }) => {
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByText("Sortie culturelle")).toBeVisible();
   });
+
+  await test.step("Je choisis un modèle de mail de remerciement", async () => {
+    await page.getByRole("combobox", { name: "Modèle de mail" }).click();
+    await page.getByRole("option", { name: /Remerciement/ }).click();
+    await expect(page.getByText(/merci pour votre soutien/)).toBeVisible();
+  });
+
+  await test.step("Je prépare l'envoi du mail", async () => {
+    await page.getByLabel("Adresse du destinataire").fill("accueil@esat-oliviers.example");
+    const lien = page.getByRole("link", { name: "Ouvrir dans ma messagerie" });
+    await expect(lien).toHaveAttribute("href", /^mailto:/);
+  });
 });

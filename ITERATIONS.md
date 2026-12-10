@@ -217,6 +217,56 @@ peuvent préférer garder l'ordre initial (données d'abord, style ensuite).
     - `e2e/demo.spec.ts` : étapes ajoutées (navbar, ouverture de fiche,
       ajout d'une action) — hors DoD.
 
+## Itération 4 : préparer l'envoi d'un mail depuis la fiche contact
+
+❗️ **La passation exclut explicitement cette fonctionnalité du périmètre** :
+`passation/cadrage/7-prd.md` liste « Envoi automatique de mails ou de
+courriers » dans les points hors périmètre pour cette version. L'agent n'a
+donc pas construit d'envoi automatique depuis un serveur : la fiche contact
+compose le sujet et le corps du mail et ouvre la messagerie du bénévole
+(lien `mailto:`), qui l'envoie lui-même — c'est le bénévole qui envoie, pas
+l'outil. À confirmer auprès des cadreurs que cette lecture convient.
+
+- **Dans le périmètre** (demande directe du développeur) : depuis la fiche
+  contact, choisir un modèle de mail parmi trois (sensibilisation pour
+  trouver de nouveaux mécènes, relance d'un partenaire déjà financeur en
+  rappelant ses actions déjà financées, remerciement avec remplissage
+  dynamique de l'action et du montant), prévisualiser le sujet et le corps,
+  et ouvrir sa messagerie pré-remplie (`mailto:`).
+- **Hors périmètre** : envoi automatique depuis l'application (exclu par la
+  passation), historisation de l'envoi dans le suivi de campagne — reportés.
+- **Critères d'acceptation** :
+  - Étant donné une fiche contact, quand on choisit un modèle, alors le
+    sujet et le corps prévisualisés correspondent au modèle (sensibilisation
+    générique, relance citant les actions déjà financées du contact,
+    remerciement citant une action et son montant choisis).
+  - Étant donné le modèle de remerciement, quand on choisit une action déjà
+    financée, alors son libellé et son montant apparaissent dans le mail.
+  - Étant donné une adresse de destinataire saisie, quand on clique sur
+    « Ouvrir dans ma messagerie », alors un lien `mailto:` pré-rempli
+    (sujet + corps) est généré.
+- **Bilan** :
+  - Critères d'acceptation : les 3 sont satisfaits, vérifiés par un test
+    Playwright ad hoc (changement de modèle, choix d'une action, lien
+    `mailto:` généré) et par la démo mise à jour.
+  - Tests unitaires : nouveau `emailTemplates.test.ts` (4 tests : contenu
+    des 3 modèles, encodage du lien `mailto:`) — `npm test` passe (19 tests
+    frontend + 2 api).
+  - Blocages du harnais : aucun — `verifier-deployabilite.sh` ne signale
+    aucune borne, `eslint --max-warnings=0` propre.
+  - Reporté : rien de prévu n'a été coupé ; l'envoi automatique reste hors
+    périmètre par décision de la passation, pas par manque de temps.
+  - **Modifications** :
+    - `frontend/src/emailTemplates.ts` (+ `.test.ts`, nouveau) : les 3
+      modèles de mail et la génération du lien `mailto:` — logique des
+      3 critères.
+    - `frontend/src/app/contacts/[id]/FicheContact.tsx` : section « Envoyer
+      un mail » (choix du modèle, choix de l'action pour le remerciement,
+      adresse du destinataire, prévisualisation, bouton d'ouverture de la
+      messagerie) — critères 1, 2 et 3.
+    - `e2e/demo.spec.ts` : étapes ajoutées (choix du modèle de remerciement,
+      préparation de l'envoi) — hors DoD.
+
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
 1. Le catalogue des actions à financer (lecture seule, données d'exemple).
