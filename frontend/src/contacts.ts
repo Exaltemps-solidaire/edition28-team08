@@ -147,3 +147,34 @@ export function contactsParType(type: TypeContact): Contact[] {
 export function trouverContact(id: string): Contact | undefined {
   return CONTACTS.find((c) => c.id === id);
 }
+
+export type NouveauContact = {
+  type: TypeContact;
+  nom: string;
+  ville: string;
+  secteurOuType: string;
+  coordonnees: string;
+};
+
+export function estContactValide(contact: NouveauContact): boolean {
+  return (
+    contact.nom.trim().length > 0 &&
+    contact.ville.trim().length > 0 &&
+    contact.secteurOuType.trim().length > 0 &&
+    contact.coordonnees.trim().length > 0
+  );
+}
+
+export function creerContact(contact: NouveauContact): Contact {
+  return {
+    id: `${contact.type}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    type: contact.type,
+    nom: contact.nom.trim(),
+    ville: contact.ville.trim(),
+    secteurOuType: contact.secteurOuType.trim(),
+    coordonnees: contact.coordonnees.trim(),
+    statut: "a_contacter",
+    historique: [],
+    actionsFinancees: [],
+  };
+}

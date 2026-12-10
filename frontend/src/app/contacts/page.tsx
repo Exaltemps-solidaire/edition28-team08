@@ -4,18 +4,25 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Box,
+  Button,
   Card,
   CardActionArea,
   CardContent,
   Chip,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Stack,
   Tab,
   Tabs,
+  TextField,
   Typography,
 } from "@mui/material";
 import { usePersona } from "../../PersonaContext";
-import { LIBELLES_STATUT, contactsParType, type StatutContact, type TypeContact } from "../../contacts";
+import { useContacts } from "../../ContactsContext";
+import { estContactValide, LIBELLES_STATUT, type StatutContact, type TypeContact } from "../../contacts";
 
 const COULEUR_STATUT: Record<StatutContact, "default" | "warning" | "success"> = {
   a_contacter: "default",
@@ -23,10 +30,21 @@ const COULEUR_STATUT: Record<StatutContact, "default" | "warning" | "success"> =
   partenaire: "success",
 };
 
+const LIBELLES_TYPE: Record<TypeContact, string> = {
+  mecene: "mécène",
+  etablissement: "établissement",
+};
+
 export default function Contacts() {
   const router = useRouter();
   const { personaId, pret } = usePersona();
+  const { contacts, ajouterContact } = useContacts();
   const [onglet, setOnglet] = useState<TypeContact>("mecene");
+  const [dialogueOuvert, setDialogueOuvert] = useState(false);
+  const [nom, setNom] = useState("");
+  const [ville, setVille] = useState("");
+  const [secteurOuType, setSecteurOuType] = useState("");
+  const [coordonnees, setCoordonnees] = useState("");
 
   useEffect(() => {
     if (pret && !personaId) {
@@ -38,21 +56,49 @@ export default function Contacts() {
     return null;
   }
 
+  const contactsOnglet = contacts.filter((c) => c.type === onglet);
+  const nouveauContact = { type: onglet, nom, ville, secteurOuType, coordonnees };
+  const peutEnregistrer = estContactValide(nouveauContact);
+
+  function fermerDialogue() {
+    setDialogueOuvert(false);
+    setNom("");
+    setVille("");
+    setSecteurOuType("");
+    setCoordonnees("");
+  }
+
+  function enregistrerContact() {
+    if (!peutEnregistrer) {
+      return;
+    }
+    ajouterContact(nouveauContact);
+    fermerDialogue();
+  }
+
   return (
     <Container component="main" maxWidth="md" sx={{ py: 4 }}>
-      <Typography variant="h1" sx={{ fontSize: 28, mb: 2 }}>
-        Tableau de bord des contacts
-      </Typography>
+      <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+        <Typography variant="h1" sx={{ fontSize: 28 }}>
+          Tableau de bord des contacts
+        </Typography>
+        <Button variant="contained" onClick={() => setDialogueOuvert(true)}>
+          Ajouter un {LIBELLES_TYPE[onglet]}
+        </Button>
+      </Stack>
 
       <Tabs value={onglet} onChange={(_, valeur: TypeContact) => setOnglet(valeur)} sx={{ mb: 2 }}>
-        <Tab label={`Mécènes (${contactsParType("mecene").length})`} value="mecene" />
-        <Tab label={`Établissements (${contactsParType("etablissement").length})`} value="etablissement" />
+        <Tab label={`Mécènes (${contacts.filter((c) => c.type === "mecene").length})`} value="mecene" />
+        <Tab
+          label={`Établissements (${contacts.filter((c) => c.type === "etablissement").length})`}
+          value="etablissement"
+        />
       </Tabs>
 
       <Stack spacing={2}>
-        {contactsParType(onglet).map((contact) => (
+        {contactsOnglet.map((contact) => (
           <Card key={contact.id} variant="outlined">
-            <CardActionArea onClick={() => router.push(`/contacts/${contact.id}`)}>
+            <CardActionArea onClick={() => router.push(`/contacts/fiche?id=${contact.id}`)}>
               <CardContent>
                 <Stack
                   direction="row"
@@ -81,6 +127,36 @@ export default function Contacts() {
           </Card>
         ))}
       </Stack>
+
+      <Dialog open={dialogueOuvert} onClose={fermerDialogue} fullWidth maxWidth="xs">
+        <DialogTitle>Ajouter un {LIBELLES_TYPE[onglet]}</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField label="Nom" value={nom} onChange={(e) => setNom(e.target.value)} size="small" fullWidth />
+            <TextField label="Ville" value={ville} onChange={(e) => setVille(e.target.value)} size="small" fullWidth />
+            <TextField
+              label={onglet === "mecene" ? "Secteur d'activité" : "Type d'établissement"}
+              value={secteurOuType}
+              onChange={(e) => setSecteurOuType(e.target.value)}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Coordonnées"
+              value={coordonnees}
+              onChange={(e) => setCoordonnees(e.target.value)}
+              size="small"
+              fullWidth
+            />
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={fermerDialogue}>Annuler</Button>
+          <Button variant="contained" onClick={enregistrerContact} disabled={!peutEnregistrer}>
+            Enregistrer
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 }

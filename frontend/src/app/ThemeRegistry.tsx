@@ -14,6 +14,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import Image from "next/image";
 import theme from "../theme";
 import { PersonaProvider, usePersona } from "../PersonaContext";
+import { ContactsProvider } from "../ContactsContext";
 import { PERSONAS } from "../personas";
 
 // Composant client : un thème MUI contient des fonctions (breakpoints.up, ...), qui ne
@@ -24,8 +25,10 @@ export default function ThemeRegistry({ children }: { children: React.ReactNode 
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <PersonaProvider>
-          <BarreNavigation />
-          {children}
+          <ContactsProvider>
+            <BarreNavigation />
+            {children}
+          </ContactsProvider>
         </PersonaProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>

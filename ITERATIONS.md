@@ -267,6 +267,86 @@ l'outil. À confirmer auprès des cadreurs que cette lecture convient.
     - `e2e/demo.spec.ts` : étapes ajoutées (choix du modèle de remerciement,
       préparation de l'envoi) — hors DoD.
 
+## Itération 5 : URL du site et signature dans les mails
+
+❗️ Demande du développeur : « une signature du Président de l'association » —
+aucun rôle « président » n'existe dans la passation (`personas.ts` ne connaît
+que « fondateur » et « trésorière »). Substitué par le fondateur, seul rôle de
+direction trouvé, en le signalant explicitement. URL retenue :
+`www.assophenix.fr`, seule adresse de site trouvée dans la passation
+(`passation/documents-association/plaquette-offre.md`).
+
+- **Dans le périmètre** : chaque modèle de mail se termine par la signature
+  du fondateur et l'URL du site de l'association.
+- **Critères d'acceptation** :
+  - Étant donné n'importe quel modèle de mail généré, alors son corps
+    contient l'URL du site et la signature du fondateur.
+- **Bilan** :
+  - Critère satisfait pour les 3 modèles, vérifié par un test ajouté à
+    `emailTemplates.test.ts` (parcourt les 3 modèles).
+  - Tests unitaires : `npm test` passe (19 tests frontend dont le nouveau +
+    2 api).
+  - Blocages du harnais : aucun.
+  - **Modifications** :
+    - `frontend/src/emailTemplates.ts` : constante `URL_SITE`, fonction
+      `genererSignature()` utilisée dans les 3 modèles — critère unique.
+
+## Itération 6 : ajout de mécène/établissement et promotion automatique au statut Partenaire
+
+- **Dans le périmètre** : depuis le tableau de bord, un bouton permet
+  d'ajouter un mécène ou un établissement (nom, ville, secteur/type,
+  coordonnées), créé avec le statut « à contacter » ; dès qu'une action
+  financée est enregistrée pour un contact (mécène ou établissement), son
+  statut passe automatiquement à « Partenaire ».
+- **Hors périmètre** : suppression/édition d'un contact existant, retour
+  arrière du statut « Partenaire » — non demandés.
+- **Critères d'acceptation** :
+  - Étant donné le tableau de bord, quand on ajoute un mécène ou un
+    établissement avec tous les champs renseignés, alors il apparaît dans
+    l'onglet correspondant avec le statut « À contacter ».
+  - Étant donné un contact à contacter ou en cours, quand on enregistre une
+    action financée depuis sa fiche, alors son statut devient « Partenaire ».
+- **Obstacle technique rencontré et résolu** : la fiche contact utilisait une
+  route dynamique d'export statique (`/contacts/[id]`, `generateStaticParams`
+  figé au build) — incompatible avec des contacts créés à l'exécution,
+  absents du build. Migrée vers une route à paramètre de requête
+  (`/contacts/fiche?id=...`), entièrement cliente, sans pré-génération.
+- **Bilan** :
+  - Les 2 critères sont satisfaits, vérifiés par un test Playwright ad hoc
+    contre le conteneur déployé (ajout d'un mécène, ouverture de sa fiche,
+    ajout d'une action, statut Partenaire affiché, contact toujours visible
+    dans le tableau de bord après retour).
+  - Tests unitaires : `contacts.test.ts` étendu (`estContactValide`,
+    `creerContact`, 3 tests) — `npm test` passe (21 tests frontend + 2 api).
+  - Blocages du harnais : aucun — `verifier-deployabilite.sh` ne signale
+    aucune borne, `eslint --max-warnings=0` propre, build statique réussi.
+  - Reporté : rien de prévu n'a été coupé.
+  - **Modifications** :
+    - `frontend/src/contacts.ts` (+ `.test.ts`) : type `NouveauContact`,
+      `estContactValide`, `creerContact` — logique du critère 1.
+    - `frontend/src/ContactsContext.tsx` (nouveau) : contexte React
+      centralisant contacts ajoutés, actions financées supplémentaires et
+      surcharges de statut dans une seule clé `localStorage`
+      (`phenix-contacts-etat`) ; `ajouterContact()` et
+      `ajouterActionFinancee()` (qui force le statut à `partenaire`) —
+      logique des 2 critères.
+    - `frontend/src/app/ThemeRegistry.tsx` : ajout de `ContactsProvider`
+      autour de l'application.
+    - `frontend/src/app/contacts/page.tsx` : consomme `useContacts()` au lieu
+      des données statiques, bouton + boîte de dialogue « Ajouter un
+      mécène/établissement », liens vers `/contacts/fiche?id=...` —
+      critère 1.
+    - `frontend/src/app/contacts/fiche/page.tsx` (remplace
+      `contacts/[id]/page.tsx`) : route cliente sans
+      `generateStaticParams`, lit `id` dans l'URL après montage, cherche le
+      contact dans `useContacts()` — résout l'obstacle technique.
+    - `frontend/src/app/contacts/fiche/FicheContact.tsx` (déplacé depuis
+      `contacts/[id]/`) : n'a plus sa propre persistance `localStorage`,
+      délègue à `ajouterActionFinancee()` du contexte — critère 2.
+    - `e2e/demo.spec.ts` : inchangé cette fois (la démo reste sur le
+      scénario ESAT les Oliviers existant), à compléter si le temps le
+      permet.
+
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
 1. Le catalogue des actions à financer (lecture seule, données d'exemple).
@@ -277,5 +357,3 @@ l'outil. À confirmer auprès des cadreurs que cette lecture convient.
 4. L'enregistrement de la proposition et du prochain pas (relance, canal) —
    couvre l'hypothèse mesurée de l'équipe (≥1 action sélectionnée par un
    contact).
-5. Le changement de statut du contact vers « partenaire » quand une action
-   est choisie.

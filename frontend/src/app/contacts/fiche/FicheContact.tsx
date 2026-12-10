@@ -23,8 +23,9 @@ import {
   type SelectChangeEvent,
 } from "@mui/material";
 import { usePersona } from "../../../PersonaContext";
+import { useContacts } from "../../../ContactsContext";
 import { LIBELLES_STATUT, type Contact, type StatutContact } from "../../../contacts";
-import { creerActionFinancee, estValide, totalFinance, type ActionFinancee } from "../../../actionsFinancees";
+import { creerActionFinancee, estValide, totalFinance } from "../../../actionsFinancees";
 import { TEMPLATES, genererEmail, genererLienMailto, type IdTemplate } from "../../../emailTemplates";
 
 const COULEUR_STATUT: Record<StatutContact, "default" | "warning" | "success"> = {
@@ -39,14 +40,10 @@ const LIBELLES_CANAL: Record<Contact["historique"][number]["canal"], string> = {
   visite: "Visite",
 };
 
-function cleStockage(contactId: string): string {
-  return `phenix-actions-${contactId}`;
-}
-
-export default function FicheContact({ contact }: { contact: Contact }) {
+export default function FicheContact({ contact, onRetour }: { contact: Contact; onRetour: () => void }) {
   const router = useRouter();
   const { personaId, pret } = usePersona();
-  const [actionsAjoutees, setActionsAjoutees] = useState<ActionFinancee[]>([]);
+  const { ajouterActionFinancee } = useContacts();
   const [libelle, setLibelle] = useState("");
   const [montant, setMontant] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -57,18 +54,14 @@ export default function FicheContact({ contact }: { contact: Contact }) {
   useEffect(() => {
     if (pret && !personaId) {
       router.replace("/");
-      return;
     }
-    const brut = window.localStorage.getItem(cleStockage(contact.id));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setActionsAjoutees(brut ? (JSON.parse(brut) as ActionFinancee[]) : []);
-  }, [pret, personaId, router, contact.id]);
+  }, [pret, personaId, router]);
 
   if (!pret || !personaId) {
     return null;
   }
 
-  const actions = [...contact.actionsFinancees, ...actionsAjoutees];
+  const actions = contact.actionsFinancees;
   const actionPourTemplate = actions.find((a) => a.id === actionChoisieId) ?? actions[0];
   const email = genererEmail(templateId, contact, templateId === "remerciement" ? actionPourTemplate : undefined);
   const lienMailto = genererLienMailto(destinataire, email);
@@ -80,9 +73,7 @@ export default function FicheContact({ contact }: { contact: Contact }) {
       return;
     }
     const nouvelleAction = creerActionFinancee(libelle, montantNombre, new Date().toISOString().slice(0, 10));
-    const misesAJour = [...actionsAjoutees, nouvelleAction];
-    setActionsAjoutees(misesAJour);
-    window.localStorage.setItem(cleStockage(contact.id), JSON.stringify(misesAJour));
+    ajouterActionFinancee(contact.id, nouvelleAction);
     setLibelle("");
     setMontant("");
     setErreur(null);
@@ -90,7 +81,7 @@ export default function FicheContact({ contact }: { contact: Contact }) {
 
   return (
     <Container component="main" maxWidth="sm" sx={{ py: 4 }}>
-      <Button variant="text" onClick={() => router.push("/contacts")} sx={{ mb: 2 }}>
+      <Button variant="text" onClick={onRetour} sx={{ mb: 2 }}>
         ← Retour au tableau de bord
       </Button>
 
