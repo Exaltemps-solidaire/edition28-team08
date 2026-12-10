@@ -59,7 +59,15 @@ const LIBELLES_TYPE_PLURIEL: Record<TypeContact, string> = {
   etablissement: "Établissements",
 };
 
-function ListeContacts({ contacts, onOuvrir }: { contacts: Contact[]; onOuvrir: (id: string) => void }) {
+function ListeContacts({
+  contacts,
+  onOuvrir,
+  onSupprimer,
+}: {
+  contacts: Contact[];
+  onOuvrir: (id: string) => void;
+  onSupprimer: (id: string) => void;
+}) {
   if (contacts.length === 0) {
     return (
       <Typography color="text.secondary" sx={{ mb: 2 }}>
@@ -89,6 +97,18 @@ function ListeContacts({ contacts, onOuvrir }: { contacts: Contact[]; onOuvrir: 
               </Typography>
             </CardContent>
           </CardActionArea>
+          <Stack direction="row" sx={{ justifyContent: "flex-end", px: 1, pb: 1 }}>
+            <Button
+              size="small"
+              color="error"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSupprimer(contact.id);
+              }}
+            >
+              Supprimer
+            </Button>
+          </Stack>
         </Card>
       ))}
     </Stack>
@@ -100,6 +120,8 @@ function DialogueCampagne({ contacts, ouvert, onFermer }: { contacts: Contact[];
   const [templateId, setTemplateId] = useState<IdTemplate>("");
   const [selectionnes, setSelectionnes] = useState<Record<string, boolean>>({});
   const [destinataires, setDestinataires] = useState<Record<string, string>>({});
+  const [filtreStatut, setFiltreStatut] = useState<StatutContact | "tous">("tous");
+  const [filtreType, setFiltreType] = useState<TypeContact | "tous">("tous");
 
   useEffect(() => {
     if (ouvert && !templateId && templates.length > 0) {
@@ -118,7 +140,24 @@ function DialogueCampagne({ contacts, ouvert, onFermer }: { contacts: Contact[];
 
   function fermer() {
     setSelectionnes({});
+    setFiltreStatut("tous");
+    setFiltreType("tous");
     onFermer();
+  }
+
+  const contactsFiltres = contacts.filter(
+    (c) => (filtreStatut === "tous" || c.statut === filtreStatut) && (filtreType === "tous" || c.type === filtreType),
+  );
+  const tousSelectionnes = contactsFiltres.length > 0 && contactsFiltres.every((c) => selectionnes[c.id]);
+
+  function basculerSelectionnerTout() {
+    setSelectionnes((precedent) => {
+      const suivant = { ...precedent };
+      for (const c of contactsFiltres) {
+        suivant[c.id] = !tousSelectionnes;
+      }
+      return suivant;
+    });
   }
 
   const contactsChoisis = contacts.filter((c) => selectionnes[c.id]);
@@ -144,15 +183,56 @@ function DialogueCampagne({ contacts, ouvert, onFermer }: { contacts: Contact[];
             </Select>
           </FormControl>
 
-          <Typography variant="subtitle2">Destinataires</Typography>
+          <Stack direction="row" spacing={2}>
+            <FormControl size="small" fullWidth>
+              <InputLabel id="label-filtre-statut">Statut</InputLabel>
+              <Select
+                labelId="label-filtre-statut"
+                label="Statut"
+                value={filtreStatut}
+                onChange={(e: SelectChangeEvent) => setFiltreStatut(e.target.value as StatutContact | "tous")}
+              >
+                <MenuItem value="tous">Tous les statuts</MenuItem>
+                {(Object.keys(LIBELLES_STATUT) as StatutContact[]).map((s) => (
+                  <MenuItem key={s} value={s}>
+                    {LIBELLES_STATUT[s]}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl size="small" fullWidth>
+              <InputLabel id="label-filtre-type">Type</InputLabel>
+              <Select
+                labelId="label-filtre-type"
+                label="Type"
+                value={filtreType}
+                onChange={(e: SelectChangeEvent) => setFiltreType(e.target.value as TypeContact | "tous")}
+              >
+                <MenuItem value="tous">Tous les types</MenuItem>
+                {(Object.keys(LIBELLES_TYPE) as TypeContact[]).map((t) => (
+                  <MenuItem key={t} value={t}>
+                    {LIBELLES_TYPE_PLURIEL[t]}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
+
+          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+            <Typography variant="subtitle2">Destinataires ({contactsFiltres.length})</Typography>
+            <FormControlLabel
+              control={<Checkbox checked={tousSelectionnes} onChange={basculerSelectionnerTout} />}
+              label="Tout sélectionner"
+            />
+          </Stack>
           <List dense sx={{ maxHeight: 220, overflow: "auto" }}>
-            {contacts.map((contact) => (
+            {contactsFiltres.map((contact) => (
               <ListItem key={contact.id} disableGutters>
                 <FormControlLabel
                   control={
                     <Checkbox checked={!!selectionnes[contact.id]} onChange={() => basculerSelection(contact.id)} />
                   }
-                  label={`${contact.nom} (${LIBELLES_STATUT[contact.statut]})`}
+                  label={`${contact.nom} — ${LIBELLES_TYPE[contact.type]} — ${LIBELLES_STATUT[contact.statut]}`}
                 />
               </ListItem>
             ))}
@@ -207,7 +287,7 @@ function DialogueCampagne({ contacts, ouvert, onFermer }: { contacts: Contact[];
 export default function Contacts() {
   const router = useRouter();
   const { personaId, pret } = usePersona();
-  const { contacts, ajouterContact } = useContacts();
+  const { contacts, ajouterContact, supprimerContact } = useContacts();
   const [ongletStatut, setOngletStatut] = useState<GroupeStatut>("prospect");
   const [dialogueOuvert, setDialogueOuvert] = useState(false);
   const [typeFormulaire, setTypeFormulaire] = useState<TypeContact>("mecene");
@@ -291,7 +371,11 @@ export default function Contacts() {
           <Typography variant="h2" sx={{ fontSize: 18, mb: 1 }}>
             {LIBELLES_TYPE_PLURIEL[type]} ({contactsGroupe.filter((c) => c.type === type).length})
           </Typography>
-          <ListeContacts contacts={contactsGroupe.filter((c) => c.type === type)} onOuvrir={ouvrirFiche} />
+          <ListeContacts
+            contacts={contactsGroupe.filter((c) => c.type === type)}
+            onOuvrir={ouvrirFiche}
+            onSupprimer={supprimerContact}
+          />
         </Box>
       ))}
 

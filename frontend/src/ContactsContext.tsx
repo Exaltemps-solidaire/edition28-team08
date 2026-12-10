@@ -16,9 +16,15 @@ type EtatPersiste = {
   contactsAjoutes: Contact[];
   actionsSupplementaires: Record<string, ActionFinancee[]>;
   statutsSurcharges: Record<string, StatutContact>;
+  contactsSupprimes: string[];
 };
 
-const ETAT_INITIAL: EtatPersiste = { contactsAjoutes: [], actionsSupplementaires: {}, statutsSurcharges: {} };
+const ETAT_INITIAL: EtatPersiste = {
+  contactsAjoutes: [],
+  actionsSupplementaires: {},
+  statutsSurcharges: {},
+  contactsSupprimes: [],
+};
 
 type ContactsContextValue = {
   contacts: Contact[];
@@ -28,6 +34,7 @@ type ContactsContextValue = {
   // Enregistre une action financée pour un contact et le fait passer au statut Partenaire :
   // financer une action est, par définition, le signe qu'il est devenu un partenaire actif.
   ajouterActionFinancee: (contactId: string, action: ActionFinancee) => void;
+  supprimerContact: (contactId: string) => void;
 };
 
 const ContactsContext = createContext<ContactsContextValue | null>(null);
@@ -49,11 +56,13 @@ export function ContactsProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(CLE_STOCKAGE, JSON.stringify(nouvelEtat));
   }
 
-  const contacts: Contact[] = [...CONTACTS, ...etat.contactsAjoutes].map((c) => ({
-    ...c,
-    statut: etat.statutsSurcharges[c.id] ?? c.statut,
-    actionsFinancees: [...c.actionsFinancees, ...(etat.actionsSupplementaires[c.id] ?? [])],
-  }));
+  const contacts: Contact[] = [...CONTACTS, ...etat.contactsAjoutes]
+    .filter((c) => !etat.contactsSupprimes.includes(c.id))
+    .map((c) => ({
+      ...c,
+      statut: etat.statutsSurcharges[c.id] ?? c.statut,
+      actionsFinancees: [...c.actionsFinancees, ...(etat.actionsSupplementaires[c.id] ?? [])],
+    }));
 
   function trouverContactLocal(id: string): Contact | undefined {
     return contacts.find((c) => c.id === id);
@@ -76,9 +85,20 @@ export function ContactsProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  function supprimerContact(contactId: string) {
+    persister({ ...etat, contactsSupprimes: [...etat.contactsSupprimes, contactId] });
+  }
+
   return (
     <ContactsContext.Provider
-      value={{ contacts, pret, trouverContact: trouverContactLocal, ajouterContact, ajouterActionFinancee }}
+      value={{
+        contacts,
+        pret,
+        trouverContact: trouverContactLocal,
+        ajouterContact,
+        ajouterActionFinancee,
+        supprimerContact,
+      }}
     >
       {children}
     </ContactsContext.Provider>

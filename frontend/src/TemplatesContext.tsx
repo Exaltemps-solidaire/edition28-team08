@@ -14,6 +14,7 @@ type TemplatesContextValue = {
   modifierTemplate: (id: IdTemplate, modele: ModeleEditable) => void;
   reinitialiserTemplate: (id: IdTemplate) => void;
   ajouterTemplate: (modele: ModeleEditable) => IdTemplate;
+  supprimerTemplate: (id: IdTemplate) => void;
 };
 
 const TemplatesContext = createContext<TemplatesContextValue | null>(null);
@@ -68,9 +69,15 @@ export function TemplatesProvider({ children }: { children: ReactNode }) {
     return id;
   }
 
+  function supprimerTemplate(id: IdTemplate) {
+    // Seuls les modèles créés de zéro se suppriment : les 3 modèles par défaut font partie
+    // du socle applicatif (ils se réinitialisent, mais ne disparaissent jamais de la liste).
+    persisterPersonnalises(personnalises.filter((t) => t.id !== id));
+  }
+
   return (
     <TemplatesContext.Provider
-      value={{ templates, pret, modifierTemplate, reinitialiserTemplate, ajouterTemplate }}
+      value={{ templates, pret, modifierTemplate, reinitialiserTemplate, ajouterTemplate, supprimerTemplate }}
     >
       {children}
     </TemplatesContext.Provider>

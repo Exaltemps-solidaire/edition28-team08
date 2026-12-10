@@ -7,8 +7,8 @@ import { usePersona } from "../../../PersonaContext";
 import { useTemplates } from "../../../TemplatesContext";
 import { TEMPLATES_PAR_DEFAUT, type IdTemplate, type ModeleMail } from "../../../emailTemplates";
 
-function EditeurTemplate({ modele }: { modele: ModeleMail }) {
-  const { modifierTemplate, reinitialiserTemplate } = useTemplates();
+function EditeurTemplate({ modele, onSupprime }: { modele: ModeleMail; onSupprime: () => void }) {
+  const { modifierTemplate, reinitialiserTemplate, supprimerTemplate } = useTemplates();
   const [libelleEdite, setLibelleEdite] = useState(modele.libelle);
   const [sujetEdite, setSujetEdite] = useState(modele.sujet);
   const [corpsEdite, setCorpsEdite] = useState(modele.corps);
@@ -49,6 +49,17 @@ function EditeurTemplate({ modele }: { modele: ModeleMail }) {
               Enregistrer
             </Button>
             {estParDefaut && <Button onClick={() => reinitialiserTemplate(modele.id)}>Réinitialiser</Button>}
+            {!estParDefaut && (
+              <Button
+                color="error"
+                onClick={() => {
+                  supprimerTemplate(modele.id);
+                  onSupprime();
+                }}
+              >
+                Supprimer
+              </Button>
+            )}
           </Stack>
         </Stack>
       </CardContent>
@@ -110,7 +121,9 @@ export default function AdminTemplates() {
           </List>
         </Box>
         <Box sx={{ flexGrow: 1 }}>
-          {modeleSelectionne && <EditeurTemplate key={modeleSelectionne.id} modele={modeleSelectionne} />}
+          {modeleSelectionne && (
+            <EditeurTemplate key={modeleSelectionne.id} modele={modeleSelectionne} onSupprime={() => setIdSelectionne(null)} />
+          )}
         </Box>
       </Stack>
     </Container>

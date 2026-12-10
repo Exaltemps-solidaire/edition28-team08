@@ -444,6 +444,50 @@ pas perdre cette granularité.
     - `frontend/src/emailTemplates.test.ts` : nouveau test sur un modèle
       personnalisé fourni en paramètre de `genererEmail`.
 
+## Itération 9 : suppression de modèles/contacts, filtres et sélection groupée dans la campagne
+
+- **Dans le périmètre** : suppression possible d'un modèle de mail créé de
+  zéro (pas des 3 modèles par défaut, qui se réinitialisent mais ne
+  disparaissent jamais) ; suppression d'un contact depuis le tableau de bord
+  (bouton par carte) ; dans « Créer une campagne », deux filtres (Statut,
+  Type) réduisent la liste de contacts proposée, le type du contact apparaît
+  en libellé dans chaque ligne, et une case « Tout sélectionner » coche/
+  décoche tous les contacts actuellement filtrés.
+- **Hors périmètre** : pas de confirmation avant suppression (ni modèle, ni
+  contact) — ⚠️ à valider avec vous si une confirmation est attendue avant
+  mise en prod, vu que la suppression est irréversible (localStorage) ; pas
+  de suppression groupée de contacts.
+- **Critères d'acceptation** :
+  - Étant donné un modèle créé de zéro, quand on clique « Supprimer », alors
+    il disparaît de la liste des modèles (les 3 modèles par défaut n'ont pas
+    ce bouton).
+  - Étant donné une carte contact du tableau de bord, quand on clique
+    « Supprimer », alors le contact disparaît du tableau de bord.
+  - Étant donné la campagne, quand on choisit un statut et/ou un type,
+    alors seuls les contacts correspondants sont listés (avec leur type en
+    libellé) et « Tout sélectionner » ne coche que ceux-là.
+- **Hypothèse de l'équipe couverte** : aucune nouvelle (prolonge l'itération 8).
+- **Bilan** :
+  - Les 3 critères sont satisfaits, vérifiés par un test Playwright ad hoc
+    (suppression de modèle personnalisé, filtre Type + tout sélectionner,
+    suppression de contact), supprimé après usage.
+  - Tests unitaires : inchangés, aucune nouvelle logique métier isolable
+    au-delà de ce que `emailTemplates.test.ts`/`contacts.test.ts` couvrent
+    déjà — `npm test` passe (26 tests frontend + 2 api).
+  - Blocages du harnais : aucun — `verifier-deployabilite.sh` ne signale
+    aucune borne, `eslint --max-warnings=0` propre, build statique réussi.
+  - Reporté : confirmation avant suppression (⚠️ ci-dessus).
+  - **Modifications** :
+    - `frontend/src/ContactsContext.tsx` : `contactsSupprimes: string[]`
+      dans l'état persisté, `supprimerContact(id)` — critère 2.
+    - `frontend/src/TemplatesContext.tsx` : `supprimerTemplate(id)`, limité
+      aux modèles personnalisés — critère 1.
+    - `frontend/src/app/admin/templates/page.tsx` : bouton « Supprimer »
+      dans l'éditeur (visible seulement hors des 3 modèles par défaut).
+    - `frontend/src/app/contacts/page.tsx` : bouton « Supprimer » par carte
+      contact ; `DialogueCampagne` enrichi de filtres Statut/Type, libellé
+      de type par contact, case « Tout sélectionner ».
+
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
 1. Le catalogue des actions à financer (lecture seule, données d'exemple).
