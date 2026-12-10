@@ -10,10 +10,9 @@ describe("trouverPersona", () => {
     expect(trouverPersona("inconnu")).toBeUndefined();
   });
 
-  it("propose un persona par rôle du scénario", () => {
+  it("propose uniquement les acteurs qui opèrent l'outil, pas les bénéficiaires externes", () => {
     const roles = PERSONAS.map((p) => p.role);
-    expect(roles).toEqual(
-      expect.arrayContaining(["Trésorière", "Fondateur", "Mécène", "Établissement"]),
-    );
+    expect(roles).toEqual(expect.arrayContaining(["Trésorière", "Fondateur"]));
+    expect(roles).not.toEqual(expect.arrayContaining(["Mécène", "Établissement"]));
   });
 });
