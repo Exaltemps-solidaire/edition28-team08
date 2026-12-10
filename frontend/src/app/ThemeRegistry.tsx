@@ -2,10 +2,12 @@
 
 import {
   AppBar,
+  Button,
   CssBaseline,
   FormControl,
   MenuItem,
   Select,
+  Stack,
   ThemeProvider,
   Toolbar,
   type SelectChangeEvent,
@@ -15,7 +17,9 @@ import Image from "next/image";
 import theme from "../theme";
 import { PersonaProvider, usePersona } from "../PersonaContext";
 import { ContactsProvider } from "../ContactsContext";
+import { TemplatesProvider } from "../TemplatesContext";
 import { PERSONAS } from "../personas";
+import Link from "next/link";
 
 // Composant client : un thème MUI contient des fonctions (breakpoints.up, ...), qui ne
 // peuvent pas traverser la frontière serveur/client depuis un layout.tsx resté serveur.
@@ -26,8 +30,10 @@ export default function ThemeRegistry({ children }: { children: React.ReactNode 
         <CssBaseline />
         <PersonaProvider>
           <ContactsProvider>
-            <BarreNavigation />
-            {children}
+            <TemplatesProvider>
+              <BarreNavigation />
+              {children}
+            </TemplatesProvider>
           </ContactsProvider>
         </PersonaProvider>
       </ThemeProvider>
@@ -52,19 +58,24 @@ function BarreNavigation() {
       <Toolbar sx={{ justifyContent: "space-between" }}>
         <Image src="/logo.png" alt="Phénix, déploie tes ailes !" width={40} height={34} priority />
         {pret && personaId && (
-          <FormControl size="small" sx={{ minWidth: 220 }}>
-            <Select
-              value={personaId}
-              onChange={surChangementDePersona}
-              inputProps={{ "aria-label": "Profil utilisé" }}
-            >
-              {PERSONAS.map((p) => (
-                <MenuItem key={p.id} value={p.id}>
-                  {p.nom} — {p.role}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+            <Button component={Link} href="/admin/templates" size="small">
+              Modèles de mail
+            </Button>
+            <FormControl size="small" sx={{ minWidth: 220 }}>
+              <Select
+                value={personaId}
+                onChange={surChangementDePersona}
+                inputProps={{ "aria-label": "Profil utilisé" }}
+              >
+                {PERSONAS.map((p) => (
+                  <MenuItem key={p.id} value={p.id}>
+                    {p.nom} — {p.role}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
         )}
       </Toolbar>
     </AppBar>

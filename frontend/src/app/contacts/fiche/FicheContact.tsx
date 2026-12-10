@@ -24,9 +24,10 @@ import {
 } from "@mui/material";
 import { usePersona } from "../../../PersonaContext";
 import { useContacts } from "../../../ContactsContext";
+import { useTemplates } from "../../../TemplatesContext";
 import { LIBELLES_STATUT, type Contact, type StatutContact } from "../../../contacts";
 import { creerActionFinancee, estValide, totalFinance } from "../../../actionsFinancees";
-import { TEMPLATES, genererEmail, genererLienMailto, type IdTemplate } from "../../../emailTemplates";
+import { genererEmail, genererLienMailto, type IdTemplate } from "../../../emailTemplates";
 
 const COULEUR_STATUT: Record<StatutContact, "default" | "warning" | "success"> = {
   a_contacter: "default",
@@ -44,12 +45,15 @@ export default function FicheContact({ contact, onRetour }: { contact: Contact; 
   const router = useRouter();
   const { personaId, pret } = usePersona();
   const { ajouterActionFinancee } = useContacts();
+  const { templates } = useTemplates();
   const [libelle, setLibelle] = useState("");
   const [montant, setMontant] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [templateId, setTemplateId] = useState<IdTemplate>("sensibilisation");
   const [actionChoisieId, setActionChoisieId] = useState("");
   const [destinataire, setDestinataire] = useState(contact.coordonnees.includes("@") ? contact.coordonnees : "");
+  const [sujetEdite, setSujetEdite] = useState<string | null>(null);
+  const [corpsEdite, setCorpsEdite] = useState<string | null>(null);
 
   useEffect(() => {
     if (pret && !personaId) {
@@ -57,13 +61,28 @@ export default function FicheContact({ contact, onRetour }: { contact: Contact; 
     }
   }, [pret, personaId, router]);
 
+  const actions = contact.actionsFinancees;
+  const actionPourTemplate = actions.find((a) => a.id === actionChoisieId) ?? actions[0];
+
+  useEffect(() => {
+    // Changer de modèle ou d'action à remercier repart du texte par défaut : une
+    // modification manuelle précédente ne doit pas survivre à ce changement de contexte.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSujetEdite(null);
+    setCorpsEdite(null);
+  }, [templateId, actionPourTemplate?.id]);
+
   if (!pret || !personaId) {
     return null;
   }
 
-  const actions = contact.actionsFinancees;
-  const actionPourTemplate = actions.find((a) => a.id === actionChoisieId) ?? actions[0];
-  const email = genererEmail(templateId, contact, templateId === "remerciement" ? actionPourTemplate : undefined);
+  const emailParDefaut = genererEmail(
+    templates,
+    templateId,
+    contact,
+    templateId === "remerciement" ? actionPourTemplate : undefined,
+  );
+  const email = { sujet: sujetEdite ?? emailParDefaut.sujet, corps: corpsEdite ?? emailParDefaut.corps };
   const lienMailto = genererLienMailto(destinataire, email);
 
   function ajouterAction() {
@@ -187,7 +206,7 @@ export default function FicheContact({ contact, onRetour }: { contact: Contact; 
                 value={templateId}
                 onChange={(e: SelectChangeEvent) => setTemplateId(e.target.value as IdTemplate)}
               >
-                {TEMPLATES.map((t) => (
+                {templates.map((t) => (
                   <MenuItem key={t.id} value={t.id}>
                     {t.libelle}
                   </MenuItem>
@@ -227,14 +246,21 @@ export default function FicheContact({ contact, onRetour }: { contact: Contact; 
               helperText="Coordonnées de l'organisme à vérifier avant envoi."
             />
 
-            <Box sx={{ bgcolor: "grey.50", p: 2, borderRadius: 1 }}>
-              <Typography variant="body2" sx={{ fontWeight: "bold", mb: 1 }}>
-                {email.sujet}
-              </Typography>
-              <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
-                {email.corps}
-              </Typography>
-            </Box>
+            <TextField
+              label="Sujet (modifiable pour ce contact)"
+              value={email.sujet}
+              onChange={(e) => setSujetEdite(e.target.value)}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Corps (modifiable pour ce contact)"
+              value={email.corps}
+              onChange={(e) => setCorpsEdite(e.target.value)}
+              multiline
+              minRows={6}
+              fullWidth
+            />
 
             <Button
               variant="contained"

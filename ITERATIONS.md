@@ -386,6 +386,64 @@ pas perdre cette granularité.
     - `e2e/demo.spec.ts` : étape du tableau de bord mise à jour (nouveaux
       onglets, nouvelles sections) — hors DoD.
 
+## Itération 8 : campagnes de mail avec modèles éditables et créables
+
+- **Dans le périmètre** : les 3 modèles de mail (sensibilisation, relance,
+  remerciement) deviennent des textes avec variables `{{...}}`, éditables
+  dans un menu d'administration (`/admin/templates`) qui liste tous les
+  modèles et affiche le détail du modèle sélectionné ; possibilité d'y créer
+  un modèle de zéro (libellé, sujet, corps vides au départ) ; le mail
+  généré pour un contact (fiche contact) reste modifiable juste pour cet
+  envoi, sans toucher au modèle ; un bouton « Créer une campagne » sur le
+  tableau de bord ouvre un choix libre d'un modèle + d'une liste de contacts
+  (cases à cocher, tous statuts), puis affiche un lien `mailto:` par contact
+  choisi.
+- **Hors périmètre** : aucun envoi automatique ou groupé réel (la passation
+  exclut l'envoi automatique de mails) — chaque mail s'ouvre un par un dans
+  la messagerie du poste ; pas de suppression des modèles créés ; les
+  variables `{{action}}`/`{{montant}}` ne se substituent que pour le modèle
+  historique « remerciement » (lié à une action financée), un modèle créé de
+  zéro n'a pas cette liaison automatique — ⚠️ à confirmer si une autre
+  association variable↔action est attendue.
+- **Critères d'acceptation** :
+  - Étant donné le menu d'administration, quand on modifie un modèle ou
+    qu'on en crée un nouveau, alors il apparaît dans la liste et son contenu
+    est repris lors d'une campagne ou d'un envoi individuel.
+  - Étant donné une fiche contact avec un modèle choisi, quand on modifie le
+    sujet ou le corps, alors seul ce mail change (le modèle reste intact).
+  - Étant donné le tableau de bord, quand on clique « Créer une campagne »,
+    alors on choisit un modèle et une liste libre de contacts, et chacun
+    obtient un lien mailto pré-rempli.
+- **Hypothèse de l'équipe couverte** : aucune nouvelle (prolonge l'outillage
+  de contact déjà posé en itération 6-7).
+- **Bilan** :
+  - Les 3 critères sont satisfaits, vérifiés par un test Playwright ad hoc
+    (création de modèle, liste→détail dans l'admin, campagne avec modèle et
+    contact choisis, lien mailto correctement encodé), supprimé après usage.
+  - Tests unitaires : `emailTemplates.test.ts` étendu (modèle personnalisé
+    fourni en paramètre) — `npm test` passe (26 tests frontend + 2 api).
+  - Blocages du harnais : aucun — `verifier-deployabilite.sh` ne signale
+    aucune borne, `eslint --max-warnings=0` propre, build statique réussi.
+  - Reporté : rien de prévu n'a été coupé ; `e2e/demo.spec.ts` n'a pas été
+    mis à jour avec ces étapes (hors DoD, à faire si le temps le permet).
+  - **Modifications** :
+    - `frontend/src/emailTemplates.ts` : `IdTemplate` devient une chaîne
+      libre, `ModeleMail` reste `{id, libelle, sujet, corps}`,
+      `creerIdTemplate()` pour les modèles créés de zéro, `genererEmail`
+      simplifié (plus de repli implicite sur les modèles par défaut).
+    - `frontend/src/TemplatesContext.tsx` : sépare les surcharges des 3
+      modèles par défaut (`phenix-templates`) des modèles créés de zéro
+      (`phenix-templates-personnalises`), nouvelle action `ajouterTemplate`.
+    - `frontend/src/app/admin/templates/page.tsx` : réécrit en liste de
+      modèles (colonne de gauche) + éditeur du modèle sélectionné (libellé,
+      sujet, corps), bouton « + Nouveau modèle ».
+    - `frontend/src/app/contacts/page.tsx` : retire le bouton « Contacter
+      les « À contacter » », ajoute « Créer une campagne » avec sélection
+      d'un modèle (menu déroulant) et de contacts (cases à cocher parmi
+      tous les contacts), génération d'un lien mailto par contact choisi.
+    - `frontend/src/emailTemplates.test.ts` : nouveau test sur un modèle
+      personnalisé fourni en paramètre de `genererEmail`.
+
 ## À venir (liste ordonnée, à détailler au fil de l'eau)
 
 1. Le catalogue des actions à financer (lecture seule, données d'exemple).

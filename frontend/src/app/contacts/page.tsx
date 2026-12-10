@@ -8,20 +8,31 @@ import {
   Card,
   CardActionArea,
   CardContent,
+  Checkbox,
   Chip,
   Container,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControl,
+  FormControlLabel,
+  InputLabel,
+  List,
+  ListItem,
+  MenuItem,
+  Select,
   Stack,
   Tab,
   Tabs,
   TextField,
   Typography,
+  type SelectChangeEvent,
 } from "@mui/material";
 import { usePersona } from "../../PersonaContext";
 import { useContacts } from "../../ContactsContext";
+import { useTemplates } from "../../TemplatesContext";
+import { genererEmail, genererLienMailto, type IdTemplate } from "../../emailTemplates";
 import {
   estContactValide,
   groupeStatut,
@@ -84,6 +95,115 @@ function ListeContacts({ contacts, onOuvrir }: { contacts: Contact[]; onOuvrir: 
   );
 }
 
+function DialogueCampagne({ contacts, ouvert, onFermer }: { contacts: Contact[]; ouvert: boolean; onFermer: () => void }) {
+  const { templates } = useTemplates();
+  const [templateId, setTemplateId] = useState<IdTemplate>("");
+  const [selectionnes, setSelectionnes] = useState<Record<string, boolean>>({});
+  const [destinataires, setDestinataires] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (ouvert && !templateId && templates.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTemplateId(templates[0].id);
+    }
+  }, [ouvert, templateId, templates]);
+
+  function destinataire(contact: Contact): string {
+    return destinataires[contact.id] ?? (contact.coordonnees.includes("@") ? contact.coordonnees : "");
+  }
+
+  function basculerSelection(id: string) {
+    setSelectionnes((precedent) => ({ ...precedent, [id]: !precedent[id] }));
+  }
+
+  function fermer() {
+    setSelectionnes({});
+    onFermer();
+  }
+
+  const contactsChoisis = contacts.filter((c) => selectionnes[c.id]);
+
+  return (
+    <Dialog open={ouvert} onClose={fermer} fullWidth maxWidth="sm">
+      <DialogTitle>Créer une campagne de mail</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <FormControl size="small" fullWidth>
+            <InputLabel id="label-template-campagne">Modèle de mail</InputLabel>
+            <Select
+              labelId="label-template-campagne"
+              label="Modèle de mail"
+              value={templateId}
+              onChange={(e: SelectChangeEvent) => setTemplateId(e.target.value)}
+            >
+              {templates.map((t) => (
+                <MenuItem key={t.id} value={t.id}>
+                  {t.libelle}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <Typography variant="subtitle2">Destinataires</Typography>
+          <List dense sx={{ maxHeight: 220, overflow: "auto" }}>
+            {contacts.map((contact) => (
+              <ListItem key={contact.id} disableGutters>
+                <FormControlLabel
+                  control={
+                    <Checkbox checked={!!selectionnes[contact.id]} onChange={() => basculerSelection(contact.id)} />
+                  }
+                  label={`${contact.nom} (${LIBELLES_STATUT[contact.statut]})`}
+                />
+              </ListItem>
+            ))}
+          </List>
+
+          {templateId && contactsChoisis.length > 0 && (
+            <Stack spacing={2}>
+              {contactsChoisis.map((contact) => {
+                const email = genererEmail(templates, templateId, contact);
+                const lienMailto = genererLienMailto(destinataire(contact), email);
+                return (
+                  <Card key={contact.id} variant="outlined">
+                    <CardContent>
+                      <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
+                        {contact.nom}
+                      </Typography>
+                      <Stack direction="row" spacing={1} sx={{ mt: 1, alignItems: "center" }}>
+                        <TextField
+                          label="Destinataire"
+                          value={destinataire(contact)}
+                          onChange={(e) =>
+                            setDestinataires((precedent) => ({ ...precedent, [contact.id]: e.target.value }))
+                          }
+                          size="small"
+                          fullWidth
+                        />
+                        <Button
+                          variant="contained"
+                          component="a"
+                          href={lienMailto}
+                          disabled={!destinataire(contact).trim()}
+                          sx={{ whiteSpace: "nowrap" }}
+                        >
+                          Ouvrir
+                        </Button>
+                      </Stack>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </Stack>
+          )}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={fermer}>Fermer</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 export default function Contacts() {
   const router = useRouter();
   const { personaId, pret } = usePersona();
@@ -91,6 +211,7 @@ export default function Contacts() {
   const [ongletStatut, setOngletStatut] = useState<GroupeStatut>("prospect");
   const [dialogueOuvert, setDialogueOuvert] = useState(false);
   const [typeFormulaire, setTypeFormulaire] = useState<TypeContact>("mecene");
+  const [campagneOuverte, setCampagneOuverte] = useState(false);
   const [nom, setNom] = useState("");
   const [ville, setVille] = useState("");
   const [secteurOuType, setSecteurOuType] = useState("");
@@ -148,6 +269,9 @@ export default function Contacts() {
           <Button variant="outlined" onClick={() => ouvrirDialogue("etablissement")}>
             Ajouter un établissement
           </Button>
+          <Button variant="contained" onClick={() => setCampagneOuverte(true)}>
+            Créer une campagne
+          </Button>
         </Stack>
       </Stack>
 
@@ -200,6 +324,8 @@ export default function Contacts() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <DialogueCampagne contacts={contacts} ouvert={campagneOuverte} onFermer={() => setCampagneOuverte(false)} />
     </Container>
   );
 }
